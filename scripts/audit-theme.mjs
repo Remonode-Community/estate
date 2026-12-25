@@ -1,0 +1,69 @@
+/**
+ * Post-theme audit: reports anything the recolour should have caught.
+ * Run: node scripts/audit-theme.mjs
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const css = fs.readFileSync(path.join(ROOT, "app", "globals.css"), "utf8");
+const html = fs.readFileSync(path.join(ROOT, "content", "page.html"), "utf8");
+const layout = fs.readFileSync(path.join(ROOT, "app", "layout.tsx"), "utf8");
+
+const count = (re, text = css) => (text.match(re) || []).length;
+const problems = [];
+const ok = (label, n, expect = 0) => {
+  const bad = n !== expect;
+  if (bad) problems.push(label);
+  console.log(`${bad ? "FAIL" : "ok  "}  ${label.padEnd(42)} ${n}${expect ? ` (expected ${expect})` : ""}`);
+};
+const need = (label, cond) => {
+  if (!cond) problems.push(label);
+  console.log(`${cond ? "ok  " : "FAIL"}  ${label.padEnd(42)} ${cond ? "present" : "MISSING"}`);
+};
+
+console.log("--- leftovers the palette should have replaced ---");
+ok("gold hex #d4af37 (css)", count(/d4af37/gi));
+ok("gold rgba(212,175,55,…) (css)", count(/212\s*,\s*175\s*,\s*55/gi));
+ok("gold hex in markup", count(/d9b98c|baa654/gi, html));
+ok("decorative gradients", count(/gradient\(/gi));
+ok("unused .spotlight rule", count(/\.spotlight\s*\{/gi));
+
+console.log("\n--- theme wiring ---");
+ok("theme token block present", count(/theme-tokens:start/gi), 1);
+ok("light-mode override", count(/\[data-theme="light"\] \{/g), 1);
+ok("photo sections pinned dark", count(/\[data-theme="light"\] \[data-chrome="dark"\] \{/g), 1);
+ok("sections tagged in markup", count(/data-chrome="dark"/g, html), 2);
+ok("no stray gold in definitions", count(/--brand-[a-z0-9-]*\s*:\s*#(?:d4af37|baa654|807a4a|554d26)/gi));
+
+console.log("\n--- integrity ---");
+ok("stray paren after a token", count(/(?<=[^,(])var\(--brand-[a-z0-9-]+\)\)/gi));
+ok("line/surface token painted as text", count(/(?<!background-)(?<!border-)(?<!text-decoration-)color:\s*var\(--brand-(?:bg|surface[0-9-]*|border|divider|nav-bg)/gi));
+need("theme toggle styles", count(/\.theme-toggle\s*\{/g) > 0);
+need("boot script sets data-theme in layout", /setAttribute\("data-theme"/.test(layout));
+need("layout renders the toggle", /<ThemeToggle\s*\/>/.test(layout));
+
+console.log("\n--- retuned definitions ---");
+for (const name of [
+  "brand-bg", "brand-surface", "brand-surface-1", "brand-surface-2",
+  "brand-primary", "brand-text-main", "brand-heading", "brand-text-muted",
+  "brand-border", "brand-divider",
+]) {
+  const defs = [...css.matchAll(new RegExp(`--${name}\\s*:\\s*([^;}\n]+)`, "g"))].map((m) => m[1].trim());
+  const uniq = [...new Set(defs)];
+  const stale = uniq.some((v) => /^#(?:1a1a1a|1f1f1f|0a0a0a|141414|111318|554d26|807a4a|baa654|d4af37)$/i.test(v));
+  if (stale) problems.push(`stale --${name}`);
+  console.log(`${stale ? "FAIL" : "ok  "}  --${name.padEnd(28)} ${uniq.join(" | ")}`);
+}
+
+console.log("\n--- token coverage ---");
+for (const t of ["--brand-text", "--brand-on-primary", "--brand-primary-rgb", "--brand-text-rgb"]) {
+  const n = count(new RegExp(`${t}\\s*:`, "g"));
+  const bad = n < 3;
+  if (bad) problems.push(t);
+  console.log(`${bad ? "FAIL" : "ok  "}  ${t.padEnd(28)} declared ${n}× (dark / light / photo)`);
+}
+
+console.log(problems.length ? `\n${problems.length} PROBLEM(S): ${problems.join(", ")}` : "\nall checks passed");
+process.exit(problems.length ? 1 : 0);
