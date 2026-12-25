@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Isaac Real Estate — logo</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css?family=Cormorant%20Garamond:600&family=Karla:700&display=swap"
+/>
+<style>
+  /* 512 x 512 tile — same square footprint as the logo it replaces, so the
+     nav, welcome overlay and footer keep their exact layout.
+     Flat palette: no gradients. */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 512px; height: 512px; overflow: hidden; }
+  body {
+    background: #0a0c12;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 26px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .bar { width: 132px; height: 7px; background: #2563eb; }
+  .name {
+    font-family: "Cormorant Garamond", serif;
+    font-weight: 600;
+    font-size: 104px;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: #ffffff;
+  }
+  .kind {
+    font-family: "Karla", sans-serif;
+    font-weight: 700;
+    font-size: 30px;
+    letter-spacing: 0.34em;
+    text-indent: 0.34em;
+    color: #4c8dff;
+  }
+</style>
+</head>
+<body>
+  <div class="bar"></div>
+  <div class="name">Isaac</div>
+  <div class="kind">REAL ESTATE</div>
+</body>
+</html>

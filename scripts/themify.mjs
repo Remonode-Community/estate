@@ -384,12 +384,33 @@ function flatten(css) {
  * Markup
  * ------------------------------------------------------------------ */
 
+/**
+ * Colours the CSS pass cannot reach: presentation attributes on the inline
+ * SVG icons (and the one gold accent span) still carry the old palette.
+ * [regex source, replacement] — matched case-insensitively.
+ */
+const MARKUP_COLORS = [
+  ["#d4af37", "#2563EB"],
+  ["rgba\\(\\s*212\\s*,\\s*175\\s*,\\s*55\\s*,\\s*0\\.12\\s*\\)", "rgba(37,99,235,0.12)"],
+  ["rgba\\(\\s*212\\s*,\\s*175\\s*,\\s*55\\s*,\\s*0\\.05\\s*\\)", "rgba(37,99,235,0.05)"],
+  ["rgba\\(\\s*212\\s*,\\s*175\\s*,\\s*55\\s*,\\s*0\\.18\\s*\\)", "rgba(37,99,235,0.18)"],
+  ["#554d26", "#2C4C99"],
+];
+
 function transformMarkup(html) {
   let out = html;
   let n = 0;
 
-  // Accent-coloured copy inside the markup itself.
-  out = out.replace(/color:\s*#(?:d9b98c|baa654)/gi, () => {
+  // Inline SVG icons still carry the original gold palette — the CSS pass
+  // cannot see presentation attributes, so they are rewritten here.
+  for (const [from, to] of MARKUP_COLORS) {
+    const re = new RegExp(from, "gi");
+    out = out.replace(re, () => (n++, to));
+  }
+
+  // Accent-coloured copy inside the markup itself — including the italic
+  // "Land" in the hero, which still carried the old tan.
+  out = out.replace(/color:\s*#(?:d9b98c|baa654|d8b98c)/gi, () => {
     n++;
     return "color:var(--brand-text-main)";
   });

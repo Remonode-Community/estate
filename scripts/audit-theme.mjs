@@ -26,7 +26,8 @@ const need = (label, cond) => {
 console.log("--- leftovers the palette should have replaced ---");
 ok("gold hex #d4af37 (css)", count(/d4af37/gi));
 ok("gold rgba(212,175,55,…) (css)", count(/212\s*,\s*175\s*,\s*55/gi));
-ok("gold hex in markup", count(/d9b98c|baa654/gi, html));
+// markup: SVG presentation attributes and inline accent colours
+ok("gold in markup (svg + inline styles)", count(/d4af37|212\s*,\s*175\s*,\s*55|554d26|d8b98c|d9b98c|baa654/gi, html));
 ok("decorative gradients", count(/gradient\(/gi));
 ok("unused .spotlight rule", count(/\.spotlight\s*\{/gi));
 
@@ -43,6 +44,34 @@ ok("line/surface token painted as text", count(/(?<!background-)(?<!border-)(?<!
 need("theme toggle styles", count(/\.theme-toggle\s*\{/g) > 0);
 need("boot script sets data-theme in layout", /setAttribute\("data-theme"/.test(layout));
 need("layout renders the toggle", /<ThemeToggle\s*\/>/.test(layout));
+
+// Cloned service cards must not reuse the ids they were copied from.
+const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+const dupes = [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
+ok("duplicate ids in markup", dupes.length);
+if (dupes.length) console.log(`     ${dupes.join(", ")}`);
+
+console.log("\n--- services (scripts/services.mjs) ---");
+for (const t of [
+  "Rent apartment",
+  "Land investment",
+  "Land Buying",
+  "Properties for sale",
+  "Developing Estate Land",
+]) {
+  need(`card title: ${t}`, html.includes(`<h3>${t}</h3>`));
+}
+need("wrap rule for the card row", count(/row-7ba74bd0>\.inner\{flex-wrap:wrap/gi) > 0);
+need(
+  "card width trimmed to fit 3 per line",
+  count(/width:calc\(33\.33333333333333% - 20px\)/gi) > 0,
+);
+need("second line keeps card width", count(/flex-grow:0!important;margin-bottom:20px/gi) > 0);
+
+console.log("\n--- hero (extract.mjs step 9d) ---");
+need("eyebrow pill removed", !html.includes('id="paragraph-89aaebb2"'));
+need("whatsapp label is icon + WhatsApp", html.includes('<span class="main-heading-button">WhatsApp</span>'));
+need("icon pinned beside the label", count(/#button-4c40f50f_btn \.main-heading-group\{display:flex/gi) > 0);
 
 console.log("\n--- retuned definitions ---");
 for (const name of [

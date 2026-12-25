@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-const STORAGE_KEY = "zolux-theme";
+const STORAGE_KEY = "isaac-theme";
 
 /**
  * Dark/light switch. The *icon* is driven purely by CSS off

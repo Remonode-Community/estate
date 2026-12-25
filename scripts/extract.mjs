@@ -194,7 +194,132 @@ console.log(`css links        : ${cssLeftovers.length} unverified`);
 if (cssLeftovers.length) console.log("  ->", cssLeftovers.slice(0, 10).join("\n  -> "));
 
 /* ------------------------------------------------------------------ *
- * 9. Write output.
+ * 9. Rebrand — the captured source is the original page, so the swap is
+ *    applied on every run. Only capitalised forms and the spaced
+ *    lowercase phrase are touched: the Instagram handles
+ *    (`zoluxproperties`, `zolux_properties`) are URLs and must survive.
+ * ------------------------------------------------------------------ */
+const BRAND_FROM = [
+  ["Zolux International gold wordmark on black", "Isaac Real Estate wordmark on navy"],
+  ["Zolux Properties", "Isaac Real Estate"],
+  ["Zolux International", "Isaac Real Estate"],
+  ["ZOLUX PROPERTIES", "ISAAC REAL ESTATE"],
+  ["Zolux", "Isaac"],
+  ["ZOLUX", "ISAAC"],
+  ["zolux properties", "isaac real estate"],
+];
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+let brandHits = 0;
+for (const [from, to] of BRAND_FROM) {
+  const re = new RegExp(escapeRe(from), "g");
+  body = body.replace(re, () => (brandHits++, to));
+  css = css.replace(re, () => (brandHits++, to));
+}
+// The logo tile is regenerated (logo.html → public/images/logo.png).
+const logoHits = body.split("/images/1227781.jpg").length - 1;
+body = body.split("/images/1227781.jpg").join("/images/logo.png");
+css = css.split("/images/1227781.jpg").join("/images/logo.png");
+console.log(`rebrand         : ${brandHits} text, ${logoHits} logo refs`);
+
+/* ------------------------------------------------------------------ *
+ * 9b. Services — the three captured cards become the five offerings
+ *     this business actually sells (scripts/services.mjs). Runs before
+ *     localisation so its match strings are the original ones.
+ * ------------------------------------------------------------------ */
+const { applyServices } = await import("./services.mjs");
+const serviced = applyServices(body, css);
+serviced.log.forEach((line) => console.log(`services         : ${line}`));
+body = serviced.body;
+css = serviced.css;
+
+/* ------------------------------------------------------------------ *
+ * 9c. Localise — this deployment's location and contact details.
+ *     Order matters: the compound address phrases go first, then the
+ *     street name, then the bare city, so nothing is replaced twice.
+ *     Only the WhatsApp card shows the WhatsApp line; every other
+ *     display of the old number is the calling line.
+ * ------------------------------------------------------------------ */
+const LOCALISE = [
+  // Ile-Ife, Osun State — the client's own location.
+  ["Nigerian Army Guards Polo Club, Asokoro, Abuja", "Ile-Ife, Osun State"],
+  ["Nigerian Army Guards Polo Club", "Ile-Ife, Osun State"],
+  ["Asokoro, Abuja", "Ile-Ife, Osun State"],
+  ["Asokoro", "Ile-Ife"],
+  ["Abuja", "Ile-Ife"],
+  // WhatsApp line (the "Message Us Directly" card heading).
+  ["<h4>+234 905 312 5316</h4>", "<h4>+234 915 251 5807</h4>"],
+  // Calling line — aria-label, "Call …" button text and the footer link.
+  ["+234 905 312 5316", "+234 704 839 1455"],
+  ["tel:+2349053125316", "tel:+2347048391455"],
+  ["wa.me/2349053125316", "wa.me/2349152515807"],
+  // The "Call …" button shipped with a dead `href="#"` — make it dial.
+  [
+    'href="#" target="" data-animation-class="" class="cbutton-_EvrlvfFFZ',
+    'href="tel:+2347048391455" target="" data-animation-class="" class="cbutton-_EvrlvfFFZ',
+  ],
+  // "Get Directions" pointed at the old Asokoro pin — link dropped.
+  [
+    ' href="https://maps.app.goo.gl/SMn4oWSm3zSg5U8dA?g_st=ac" target=""',
+    ' aria-disabled="true"',
+  ],
+  // Last: "Ile-Ife" carries a non-breaking hyphen (U+2011) so a heading
+  // or a paragraph can never break the word across two lines.
+  ["Ile-Ife", "Ile\u2011Ife"],
+];
+let localiseHits = 0;
+for (const [from, to] of LOCALISE) {
+  const re = new RegExp(escapeRe(from), "g");
+  body = body.replace(re, () => (localiseHits++, to));
+  css = css.replace(re, () => (localiseHits++, to));
+}
+console.log(`localise        : ${localiseHits} swap(s) (Ile-Ife, WhatsApp + call lines)`);
+
+/* ------------------------------------------------------------------ *
+ * 9d. Hero — drop the eyebrow pill above the headline and keep the
+ *     WhatsApp icon glued to its label. In the capture the label was
+ *     long enough that the icon wrapped onto its own line; the short
+ *     label plus the flex rule appended in step 10 keeps them together
+ *     at every width.
+ * ------------------------------------------------------------------ */
+let heroFixes = 0;
+
+// The pill is a self-contained <div id="paragraph-89aaebb2"> wrapper —
+// slice the balanced element out so the column keeps its other children.
+const pillAt = body.indexOf('<div id="paragraph-89aaebb2"');
+if (pillAt === -1) {
+  console.log("hero            : eyebrow pill not found");
+} else {
+  const tagRe = /<div\b|<\/div>/g;
+  tagRe.lastIndex = pillAt;
+  let depth = 0;
+  let pillEnd = -1;
+  let m;
+  while ((m = tagRe.exec(body))) {
+    if (m[0] === "</div>") {
+      if (--depth === 0) { pillEnd = tagRe.lastIndex; break; }
+    } else depth++;
+  }
+  if (pillEnd === -1) throw new Error("eyebrow pill div is unbalanced");
+  body = body.slice(0, pillAt) + body.slice(pillEnd);
+  heroFixes++;
+}
+
+// Hero WhatsApp button: icon + "WhatsApp" (the accessible name stays
+// "Chat us on WhatsApp" via the aria-label).
+{
+  const from = '<span class="main-heading-button">Chat us on WhatsApp</span>';
+  const hits = body.split(from).length - 1;
+  if (hits === 1) {
+    body = body.replace(from, '<span class="main-heading-button">WhatsApp</span>');
+    heroFixes++;
+  } else {
+    console.log(`hero            : whatsapp label — expected 1 match, found ${hits}`);
+  }
+}
+console.log(`hero            : ${heroFixes} fix(es) (pill removed, whatsapp label shortened)`);
+
+/* ------------------------------------------------------------------ *
+ * 10. Write output.
  * ------------------------------------------------------------------ */
 // Recolour to the blue palette and add dark/light mode (see themify.mjs).
 const { themify } = await import("./themify.mjs");
@@ -202,6 +327,14 @@ const themed = themify(css, body);
 themed.log.forEach((line) => console.log(`themify         : ${line}`));
 css = themed.css;
 body = themed.html;
+
+// Step 9d's CSS half: the capture lays the button label out as a block,
+// so the icon could wrap above the text. A flex row pins it beside the
+// label at every width (kept out of themify — it carries no colour).
+css +=
+  "\n/* Hero WhatsApp button: icon and label always on one line (extract.mjs step 9d). */\n" +
+  ".hl_page-preview--content #button-4c40f50f_btn .main-heading-group{display:flex;align-items:center;flex-wrap:nowrap}\n" +
+  ".hl_page-preview--content #button-4c40f50f_btn .button-icon-start{flex-shrink:0}\n";
 
 fs.mkdirSync(path.join(ROOT, "content"), { recursive: true });
 fs.mkdirSync(path.join(ROOT, "app"), { recursive: true });

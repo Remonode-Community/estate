@@ -1,55 +1,87 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import ThemeToggle from "./ThemeToggle";
+import JsonLd from "./JsonLd";
+import {
+  ogImage,
+  pageDescription,
+  pageTitle,
+  siteName,
+  siteUrl,
+} from "../lib/site";
 
 /**
  * Runs before first paint: picks the stored theme, otherwise the visitor's
  * OS preference, and writes it to `<html data-theme>`. Without it the page
  * would render the dark palette and then flip.
  */
-const themeInit = `(function(){var d=document.documentElement,t;try{t=localStorage.getItem("zolux-theme")}catch(e){}if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}d.setAttribute("data-theme",t)})();`;
-
-/**
- * Used to resolve the relative `/images/…` open-graph URLs. Override with
- * NEXT_PUBLIC_SITE_URL once the site has a real domain.
- */
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+const themeInit = `(function(){var d=document.documentElement,t;try{t=localStorage.getItem("isaac-theme")}catch(e){}if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}d.setAttribute("data-theme",t)})();`;
 
 export const metadata: Metadata = {
+  // Resolves every relative URL below (canonical, og:image, twitter:image).
   metadataBase: new URL(siteUrl),
-  title: "Buy Estate Land in Abuja – Zolux Properties Investment Deals",
-  description:
-    "Buy secure estate plots or invest in Abuja with Zolux Properties. Proven experts in developed & developing lands. Connect instantly on WhatsApp—limited sites!",
+  title: pageTitle,
+  description: pageDescription,
   keywords: [
-    "buy land Abuja",
-    "estate land for sale Abuja",
-    "Abuja investment plots",
-    "developed estate land Abuja",
-    "Zolux Properties",
-    "Abuja real estate",
+    "buy land Ile-Ife",
+    "estate land for sale Ile-Ife",
+    "Ile-Ife investment plots",
+    "developed estate land Ile-Ife",
+    "Isaac Real Estate",
+    "Osun State real estate",
   ],
-  authors: [{ name: "Zolux Properties" }],
-  icons: { icon: "/favicon.ico" },
+  authors: [{ name: siteName }],
+  creator: siteName,
+  publisher: siteName,
+  category: "real estate",
+  alternates: { canonical: "/" },
+  icons: {
+    icon: "/favicon.ico",
+    apple: "/images/apple-touch-icon.png",
+  },
   openGraph: {
-    title: "Buy Estate Land in Abuja – Zolux Properties Investment Deals",
-    description:
-      "Buy secure estate plots or invest in Abuja with Zolux Properties. Proven experts in developed & developing lands. Connect instantly on WhatsApp—limited sites!",
-    images: ["/images/1227781.jpg"],
     type: "website",
+    url: "/",
+    siteName,
+    locale: "en_NG",
+    title: pageTitle,
+    description: pageDescription,
+    images: [
+      {
+        url: ogImage.path,
+        width: ogImage.width,
+        height: ogImage.height,
+        alt: ogImage.alt,
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Buy Estate Land in Abuja – Zolux Properties Investment Deals",
-    description:
-      "Buy secure estate plots or invest in Abuja with Zolux Properties. Proven experts in developed & developing lands. Connect instantly on WhatsApp—limited sites!",
-    images: ["/images/1227781.jpg"],
+    title: pageTitle,
+    description: pageDescription,
+    images: [ogImage.path],
   },
-  robots: { index: false, follow: false },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  // Matches the two theme palettes so the browser chrome blends in.
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F1F4FA" },
+    { media: "(prefers-color-scheme: dark)", color: "#0A0C12" },
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -66,6 +98,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+        <JsonLd />
         {children}
         <ThemeToggle />
       </body>
