@@ -24,7 +24,7 @@ npm run build && npm start
 | `content/page.html` | The extracted body markup, injected with `dangerouslySetInnerHTML` |
 | `app/globals.css` | All 16 original `<style>` blocks, in document cascade order |
 | `app/page.tsx` | Renders `content/page.html` |
-| `app/PageEffects.tsx` | Client component: scroll-reveal animations, intro overlay, WhatsApp float, mobile nav |
+| `app/PageEffects.tsx` | Client component: scroll-reveal animations, intro overlay, WhatsApp float, mobile nav, shared enquiry handler and the WhatsApp lead-form modal |
 | `app/ThemeToggle.tsx` | Client component: dark/light switch (bottom-left) |
 | `app/layout.tsx` | Metadata (Open Graph, Twitter, canonical, robots), Google Fonts, theme boot script |
 | `app/JsonLd.tsx` | JSON-LD structured data (`RealEstateAgent` / `WebSite` / `WebPage`) |
@@ -134,10 +134,18 @@ npm run build
 9. fixes the hero — the "Isaac Real Estate" eyebrow pill above the headline
    is removed, and the WhatsApp button reads icon + "WhatsApp" with a flex
    rule that keeps the icon on the same line as its label at every width;
-10. runs `themify.mjs`, which flattens the decorative gradients, rewrites every
+10. adds the enquiry form (`section-enquiry`) — Full Name, Phone Number,
+    Location and a "What do you want?" dropdown (Rent apartment, Buy
+    property, Buy Land, Sell Land, Sell Property, Manage Property, Home
+    Building); submitting opens WhatsApp with the details prefilled for
+    the business number (`app/PageEffects.tsx` section 5), and the
+    business email `Isaacrealestate123@gmail.com` is added to the contact
+    intro, the form itself and the JSON-LD;
+11. runs `themify.mjs`, which flattens the decorative gradients, rewrites every
     remaining colour literal — including the gold on the inline SVG icons —
     to a `--brand-*` role token, retunes the token
-    definitions to the blue palette and appends the dark/light blocks.
+    definitions to the blue palette and appends the dark/light blocks
+    (the hero/form CSS from steps 9–10 is appended after it).
 
 Audit the result at any time:
 
@@ -149,6 +157,13 @@ node scripts/audit-theme.mjs
 
 - Elements ship `style="opacity:0"` plus `data-animation-class`; without the
   IntersectionObserver in `PageEffects.tsx` they would never become visible.
+- Every WhatsApp button on the page (hero, service cards, contact, CTA and the
+  intro link) opens the friendly enquiry modal (`PageEffects.tsx` section 6)
+  instead of leaving for WhatsApp immediately. It collects the same four
+  fields, validates them inline, preselects the matching service when opened
+  from a service card, submits the same prefilled message to the business
+  WhatsApp, and keeps an "Open WhatsApp" fallback if the new tab is blocked.
+  The sticky bottom-right WhatsApp icon stays a direct chat shortcut.
 - The welcome overlay (`#zhIntroRoot`) scroll-locks the page until dismissed.
 - The theme switch sits bottom-left (`z-index: 99999`, under the welcome
   overlay) and steps aside while the fullscreen mobile menu is open. The

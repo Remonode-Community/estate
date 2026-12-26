@@ -1,6 +1,7 @@
 import {
   absolute,
   address,
+  email,
   logoPath,
   ogImage,
   pageDescription,
@@ -34,6 +35,7 @@ const graph = {
       image: absolute(ogImage.path),
       description: pageDescription,
       telephone: callLine.e164,
+      email,
       address: {
         "@type": "PostalAddress",
         addressLocality: address.locality,
@@ -44,6 +46,7 @@ const graph = {
       contactPoint: {
         "@type": "ContactPoint",
         telephone: callLine.e164,
+        email,
         contactType: "customer service",
         availableLanguage: ["English"],
         areaServed: { "@type": "Country", name: "Nigeria" },

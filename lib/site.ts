@@ -39,6 +39,9 @@ export const callLine = {
   e164: "+2347048391455",
 };
 
+/** Business inbox, shown in the contact intro and the enquiry form. */
+export const email = "Isaacrealestate123@gmail.com";
+
 export const address = {
   locality: "Ile-Ife",
   region: "Osun State",

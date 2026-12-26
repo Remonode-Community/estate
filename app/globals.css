@@ -741,3 +741,85 @@ body:has(.nav-menu-desktop:not(.hide-popup)) .theme-toggle {
 /* Hero WhatsApp button: icon and label always on one line (extract.mjs step 9d). */
 .hl_page-preview--content #button-4c40f50f_btn .main-heading-group{display:flex;align-items:center;flex-wrap:nowrap}
 .hl_page-preview--content #button-4c40f50f_btn .button-icon-start{flex-shrink:0}
+
+/* Intro footer label: the captured 0.34 alpha failed WCAG contrast
+   (2.18:1 at 9px on the light background) — 0.66 passes in both themes. */
+.zhintro__foot{color:rgba(var(--brand-text-rgb),0.66)}
+
+/* Enquiry form section (extract.mjs step 9e). Flat, token-driven so it
+   flips with dark/light like the rest of the page. */
+.section-enquiry{padding:100px 20px;background-color:var(--brand-bg);border-top:1px solid var(--brand-border)}
+.enq-head{max-width:720px;margin:0 auto 44px;text-align:center}
+.enq-eyebrow{font-family:var(--contentfont);font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--brand-text-main);margin:0 0 14px}
+.enq-title{font-family:var(--headlinefont);font-size:clamp(34px,5vw,54px);line-height:1.12;font-weight:600;color:var(--brand-heading);margin:0 0 16px}
+.enq-sub{font-family:var(--contentfont);font-size:17px;line-height:1.65;color:var(--brand-text-muted);margin:0}
+.enq-card{max-width:760px;margin:0 auto;background-color:var(--brand-surface);border:1px solid var(--brand-border);border-radius:6px;padding:36px 34px;box-shadow:0 14px 34px rgba(0,0,0,.25)}
+.enq-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.enq-field{display:flex;flex-direction:column;gap:8px;min-width:0}
+.enq-wide{grid-column:1/-1}
+.enq-label{font-family:var(--contentfont);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand-text-muted)}
+.enq-input,.enq-select{font-family:var(--contentfont);font-size:16px;color:var(--brand-text);background-color:var(--brand-surface-1);border:1px solid var(--brand-border);border-radius:4px;padding:14px 16px;width:100%;transition:border-color .15s ease,box-shadow .15s ease}
+.enq-input::placeholder{color:var(--brand-text-muted);opacity:.75}
+.enq-input:focus,.enq-select:focus{outline:none;border-color:var(--brand-primary);box-shadow:0 0 0 3px rgba(37,99,235,.18)}
+.enq-select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'><path d='M1 1.5L6 6.5L11 1.5' stroke='%2398A6BF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>");background-repeat:no-repeat;background-position:right 16px center;padding-right:44px;cursor:pointer}
+.enq-submit{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:10px;font-family:var(--contentfont);font-size:16px;font-weight:700;color:#FFFFFF;background-color:var(--brand-primary);border:none;border-radius:4px;padding:18px 26px;cursor:pointer;transition:filter .15s ease}
+.enq-submit:hover{filter:brightness(1.1)}
+.enq-wa{flex:0 0 auto}
+.enq-alt{grid-column:1/-1;text-align:center;font-family:var(--contentfont);font-size:15px;color:var(--brand-text-muted);margin:2px 0 0}
+a.mail-link{color:var(--brand-text-main);font-weight:600;text-decoration:none}
+a.mail-link:hover{text-decoration:underline}
+.text-output a.mail-link{color:var(--brand-text-main);font-weight:600;text-decoration:none}
+@media only screen and (max-width:767px){
+  .section-enquiry{padding:60px 20px!important}
+  .enq-grid{grid-template-columns:1fr}
+  .enq-card{padding:28px 20px}
+}
+
+/* WhatsApp enquiry modal (PageEffects.tsx section 6). Reuses the enquiry
+   form's field styles, adds a friendly lead-form card and flips with the
+   theme tokens. */
+.wa-modal{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147480001;display:flex;align-items:center;justify-content:center;padding:24px 16px;box-sizing:border-box;background:rgba(3,7,18,.72);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);overflow-y:auto;overscroll-behavior:contain;animation:wa-modal-fade .2s ease both}
+[data-theme="light"] .wa-modal{background:rgba(11,18,32,.5)}
+.wa-modal__card{position:relative;width:min(640px,100%);max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);overflow-y:auto;box-sizing:border-box;background:var(--brand-surface);color:var(--brand-text);border:1px solid var(--brand-border);border-radius:14px;padding:34px 34px 28px;box-shadow:0 28px 80px rgba(0,0,0,.55),0 0 0 1px rgba(var(--brand-primary-rgb),.12);font-family:var(--contentfont,Karla,sans-serif);animation:wa-modal-rise .28s cubic-bezier(.22,.61,.36,1) both}
+.wa-modal__close{position:absolute;top:14px;right:14px;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0;border:1px solid var(--brand-border);border-radius:50%;background:var(--brand-surface-1);color:var(--brand-text-muted);cursor:pointer;transition:background-color .18s ease,color .18s ease,border-color .18s ease}
+.wa-modal__close:hover{background:var(--brand-surface-2);color:var(--brand-text);border-color:var(--brand-primary)}
+.wa-modal__close:focus-visible,.wa-modal__done:focus-visible,.wa-modal__open:focus-visible{outline:2px solid var(--brand-primary);outline-offset:2px}
+.wa-modal__head{display:flex;flex-direction:column;align-items:center;text-align:center;margin:0 auto 24px;max-width:480px}
+.wa-modal__badge{display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;margin-bottom:16px;border-radius:50%;background:#25D366;color:#fff;box-shadow:0 10px 26px rgba(37,211,102,.32)}
+.wa-modal__badge svg{display:block;width:30px;height:30px}
+.wa-modal__eyebrow{margin:0 0 8px;font-family:var(--contentfont);font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--brand-text-main)}
+.wa-modal__title{margin:0 0 10px;font-family:var(--headlinefont);font-size:clamp(28px,4.6vw,38px);line-height:1.12;font-weight:600;color:var(--brand-heading)}
+.wa-modal__sub{margin:0;font-family:var(--contentfont);font-size:15px;line-height:1.65;color:var(--brand-text-muted)}
+.wa-modal__form .enq-grid{gap:16px}
+.wa-modal__form .enq-input,.wa-modal__form .enq-select{border-radius:6px}
+.wa-modal__form .enq-input[aria-invalid="true"],.wa-modal__form .enq-select[aria-invalid="true"]{border-color:#f87171;box-shadow:0 0 0 3px rgba(248,113,113,.16)}
+[data-theme="light"] .wa-modal__form .enq-input[aria-invalid="true"],[data-theme="light"] .wa-modal__form .enq-select[aria-invalid="true"]{border-color:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.12)}
+.wa-field-error{margin:0;font-family:var(--contentfont);font-size:13px;line-height:1.4;color:#fca5a5}
+[data-theme="light"] .wa-field-error{color:#b91c1c}
+.wa-modal__submit{margin-top:20px;width:100%;padding:16px 24px;border-radius:6px;box-shadow:0 12px 28px rgba(var(--brand-primary-rgb),.24);transition:filter .15s ease,transform .15s ease,box-shadow .15s ease;text-decoration:none}
+.wa-modal__submit:hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 16px 34px rgba(var(--brand-primary-rgb),.3)}
+.wa-modal__submit:active{transform:translateY(0)}
+.wa-modal__form .enq-alt{margin:14px 0 0;font-size:14px}
+.wa-modal__privacy{margin:10px 0 0;text-align:center;font-family:var(--contentfont);font-size:12px;line-height:1.5;color:var(--brand-text-muted);opacity:.8}
+.wa-modal__success{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:4px}
+.wa-modal__success-mark{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;margin-bottom:16px;border-radius:50%;background:rgba(37,211,102,.15);border:1px solid rgba(37,211,102,.4);color:#25D366}
+.wa-modal__success-title{margin:0 0 8px;font-family:var(--headlinefont);font-size:clamp(26px,4vw,32px);line-height:1.15;font-weight:600;color:var(--brand-heading)}
+.wa-modal__success-text{max-width:420px;margin:0 0 4px;font-family:var(--contentfont);font-size:15px;line-height:1.65;color:var(--brand-text-muted)}
+.wa-modal__success-text strong{color:var(--brand-text);font-weight:700}
+.wa-modal__open{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:22px;font-family:var(--contentfont);font-size:16px;font-weight:700;color:#fff;background-color:var(--brand-primary);border:none;border-radius:6px;padding:16px 24px;width:100%;cursor:pointer;text-decoration:none;box-shadow:0 12px 28px rgba(var(--brand-primary-rgb),.24);transition:filter .15s ease,transform .15s ease,box-shadow .15s ease}
+.wa-modal__open:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.wa-modal__done{margin-top:10px;width:100%;padding:14px 22px;border:1px solid var(--brand-border);border-radius:6px;background:transparent;color:var(--brand-text);font-family:var(--contentfont);font-size:15px;font-weight:600;cursor:pointer;transition:background-color .18s ease,border-color .18s ease}
+.wa-modal__done:hover{background:var(--brand-surface-2);border-color:var(--brand-primary)}
+@keyframes wa-modal-fade{from{opacity:0}to{opacity:1}}
+@keyframes wa-modal-rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media only screen and (max-width:767px){
+  .wa-modal{padding:12px}
+  .wa-modal__card{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:28px 20px 22px}
+  .wa-modal__head{margin-bottom:20px}
+  .wa-modal__badge{width:48px;height:48px;margin-bottom:14px}
+  .wa-modal__badge svg{width:26px;height:26px}
+}
+@media (prefers-reduced-motion:reduce){
+  .wa-modal,.wa-modal__card{animation:none}
+  .wa-modal__submit,.wa-modal__open{transition:none}
+}

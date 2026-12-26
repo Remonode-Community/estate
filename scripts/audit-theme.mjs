@@ -10,6 +10,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const css = fs.readFileSync(path.join(ROOT, "app", "globals.css"), "utf8");
 const html = fs.readFileSync(path.join(ROOT, "content", "page.html"), "utf8");
 const layout = fs.readFileSync(path.join(ROOT, "app", "layout.tsx"), "utf8");
+const pageEffects = fs.readFileSync(path.join(ROOT, "app", "PageEffects.tsx"), "utf8");
 
 const count = (re, text = css) => (text.match(re) || []).length;
 const problems = [];
@@ -72,6 +73,24 @@ console.log("\n--- hero (extract.mjs step 9d) ---");
 need("eyebrow pill removed", !html.includes('id="paragraph-89aaebb2"'));
 need("whatsapp label is icon + WhatsApp", html.includes('<span class="main-heading-button">WhatsApp</span>'));
 need("icon pinned beside the label", count(/#button-4c40f50f_btn \.main-heading-group\{display:flex/gi) > 0);
+
+console.log("\n--- enquiry form (extract.mjs step 9e) ---");
+need("form present", html.includes('id="isaac-enquiry"'));
+need("submit falls back to the business wa.me", html.includes('action="https://wa.me/2349152515807"'));
+ok("dropdown has exactly 7 service options", count(/<option>[^<]+<\/option>/g, html), 7);
+need("all four fields captured", count(/name="(name|phone|location|want)"/g, html) === 4 && html.includes('for="enq-want"'));
+need("business email shown twice (contact + form)", count(/mailto:Isaacrealestate123@gmail\.com/g, html) >= 2);
+need("form styles appended", count(/\.enq-submit\{/g) > 0);
+need("whatsapp message wired in PageEffects", /New enquiry from the Isaac Real Estate website/.test(pageEffects));
+need("whatsapp buttons open the enquiry modal", /closest<HTMLAnchorElement>\('a\[href\*="wa\.me"\]'\)/.test(pageEffects) && /openModal\(link\)/.test(pageEffects));
+need("sticky whatsapp float stays a direct link", /closest\("#zwfRoot"\)/.test(pageEffects));
+need("modal ship same four fields", ["wa-enq-name", "wa-enq-phone", "wa-enq-location", "wa-enq-want"].every((id) => pageEffects.includes(`id="${id}"`)));
+need("whatsapp modal styles appended", count(/\.wa-modal\{/g) > 0);
+need("modal sits above intro + float", /z-index:2147480001/.test(css));
+need("intro footer contrast fixed (0.66 alpha, appended last)", (() => {
+  const fix = css.lastIndexOf(".zhintro__foot{color:rgba(var(--brand-text-rgb),0.66)}");
+  return fix > 0 && fix > css.indexOf(".zhintro__foot{position");
+})());
 
 console.log("\n--- retuned definitions ---");
 for (const name of [
