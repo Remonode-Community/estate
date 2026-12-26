@@ -51,7 +51,7 @@ const graph = {
         availableLanguage: ["English"],
         areaServed: { "@type": "Country", name: "Nigeria" },
       },
-      sameAs: [socials.instagram, socials.facebook, socials.tiktok],
+      sameAs: [socials.facebook, socials.tiktok],
     },
     {
       "@type": "WebSite",

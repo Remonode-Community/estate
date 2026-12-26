@@ -118,9 +118,9 @@ npm run build
    the CSS actually injects via `content:"…"`, and rewrites those `@font-face`
    urls to `/fonts/*`;
 6. rebrands the copy — the captured source is the original page, so every
-   "Zolux …" mention becomes "Isaac Real Estate" on each run (URLs such as
-   the Instagram handle are deliberately left alone) and the logo references
-   are pointed at `public/images/logo.png`;
+   "Zolux …" mention becomes "Isaac Real Estate" on each run (lowercase URL
+   paths are left alone) and the logo references are pointed at
+   `public/images/logo.png`;
 7. rewrites the service cards (`scripts/services.mjs`) — the three captured
    cards become this business's five services (Rent apartment, Land
    investment, Land Buying, Properties for sale, Developing Estate Land);
@@ -129,8 +129,12 @@ npm run build
    still fit on one line);
 8. localises the details for this deployment — Abuja/Asokoro copy becomes
    Ile-Ife, Osun State, the WhatsApp line becomes +234 915 251 5807, the
-   calling line becomes +234 704 839 1455, the "Call" button starts
-   dialling, and the "Get Directions" link (old Asokoro pin) is dropped;
+   calling line becomes +234 704 839 1455, both Facebook links point at
+   the business profile and its label becomes the business name, the
+   "Call" button starts dialling, and the "Get
+   Directions" link (old Asokoro pin) is dropped; Instagram is removed for
+   now (its card and contact-paragraph link), while TikTok is restored with
+   its current share link (`https://vm.tiktok.com/ZS9m8mmK8mYt6-aYF5f/`);
 9. fixes the hero — the "Isaac Real Estate" eyebrow pill above the headline
    is removed, and the WhatsApp button reads icon + "WhatsApp" with a flex
    rule that keeps the icon on the same line as its label at every width;
@@ -163,7 +167,9 @@ node scripts/audit-theme.mjs
   fields, validates them inline, preselects the matching service when opened
   from a service card, submits the same prefilled message to the business
   WhatsApp, and keeps an "Open WhatsApp" fallback if the new tab is blocked.
-  The sticky bottom-right WhatsApp icon stays a direct chat shortcut.
+  The sticky bottom-right WhatsApp icon stays a direct chat shortcut. The
+  header menu's **Contact** link jumps straight to the enquiry form section
+  (`#section-enquiry`).
 - The welcome overlay (`#zhIntroRoot`) scroll-locks the page until dismissed.
 - The theme switch sits bottom-left (`z-index: 99999`, under the welcome
   overlay) and steps aside while the fullscreen mobile menu is open. The

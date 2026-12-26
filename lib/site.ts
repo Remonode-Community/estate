@@ -51,9 +51,8 @@ export const address = {
 /** Channels exactly as they appear on the page. */
 export const socials = {
   whatsapp: `https://wa.me/${whatsapp.e164.slice(1)}`,
-  instagram: "https://www.instagram.com/zoluxproperties",
-  facebook: "https://www.facebook.com/lovethclarence",
-  tiktok: "https://www.tiktok.com/@lovethvlog",
+  facebook: "https://www.facebook.com/profile.php?id=61593880444718",
+  tiktok: "https://vm.tiktok.com/ZS9m8mmK8mYt6-aYF5f/",
 };
 
 /** Resolves a site-relative path against the production origin. */

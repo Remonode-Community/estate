@@ -196,8 +196,7 @@ if (cssLeftovers.length) console.log("  ->", cssLeftovers.slice(0, 10).join("\n 
 /* ------------------------------------------------------------------ *
  * 9. Rebrand — the captured source is the original page, so the swap is
  *    applied on every run. Only capitalised forms and the spaced
- *    lowercase phrase are touched: the Instagram handles
- *    (`zoluxproperties`, `zolux_properties`) are URLs and must survive.
+ *    lowercase phrase are touched; lowercase URL paths stay intact.
  * ------------------------------------------------------------------ */
 const BRAND_FROM = [
   ["Zolux International gold wordmark on black", "Isaac Real Estate wordmark on navy"],
@@ -252,6 +251,14 @@ const LOCALISE = [
   ["+234 905 312 5316", "+234 704 839 1455"],
   ["tel:+2349053125316", "tel:+2347048391455"],
   ["wa.me/2349053125316", "wa.me/2349152515807"],
+  // TikTok — restored with the current share link (card link first: the
+  // query string version contains the bare URL as a prefix).
+  ["https://www.tiktok.com/@lovethvlog?_r=1&amp;_t=ZS-9C4EUXBj19w", "https://vm.tiktok.com/ZS9m8mmK8mYt6-aYF5f/"],
+  ["https://www.tiktok.com/@lovethvlog", "https://vm.tiktok.com/ZS9m8mmK8mYt6-aYF5f/"],
+  // Facebook profile — the new business page replaces both captured links.
+  ["https://www.facebook.com/share/1SjaBfoLSf/", "https://www.facebook.com/profile.php?id=61593880444718"],
+  ["https://www.facebook.com/lovethclarence", "https://www.facebook.com/profile.php?id=61593880444718"],
+  ["loveth Clarence", "ISAAC REAL ESTATE &amp; BUILDING CONSTRUCTION"],
   // The "Call …" button shipped with a dead `href="#"` — make it dial.
   [
     'href="#" target="" data-animation-class="" class="cbutton-_EvrlvfFFZ',
@@ -272,7 +279,7 @@ for (const [from, to] of LOCALISE) {
   body = body.replace(re, () => (localiseHits++, to));
   css = css.replace(re, () => (localiseHits++, to));
 }
-console.log(`localise        : ${localiseHits} swap(s) (Ile-Ife, WhatsApp + call lines)`);
+console.log(`localise        : ${localiseHits} swap(s) (Ile-Ife, WhatsApp, call, TikTok + Facebook links)`);
 
 /* ------------------------------------------------------------------ *
  * 9d. Hero — drop the eyebrow pill above the headline and keep the
@@ -385,6 +392,62 @@ let enquiryLog = [];
   } else {
     enquiryLog.push(`contact intro — expected 1 match, found ${introHits}`);
   }
+
+  // The menu's "Contact" link should land on the enquiry form rather than
+  // the address cards. Leave the footer's address link untouched.
+  const navContactFrom =
+    '<a href="#section-location-contact" aria-label="Contact" target class="mega-menu-link">';
+  const navContactTo =
+    '<a href="#section-enquiry" aria-label="Contact" target class="mega-menu-link">';
+  const navContactHits = body.split(navContactFrom).length - 1;
+  if (navContactHits === 1) {
+    body = body.replace(navContactFrom, navContactTo);
+    enquiryLog.push("menu Contact link points at the form");
+  } else {
+    enquiryLog.push(`menu Contact link — expected 1 match, found ${navContactHits}`);
+  }
+
+  // Instagram is removed for now — drop its card from Social Channels and
+  // its link from the contact paragraph. TikTok and Facebook remain.
+  const removeDivById = (markup, id) => {
+    const start = markup.indexOf(`<div id="${id}"`);
+    if (start === -1) return null;
+    const tagRe = /<div\b|<\/div>/g;
+    tagRe.lastIndex = start;
+    let depth = 0;
+    let match;
+    while ((match = tagRe.exec(markup))) {
+      if (match[0] === "</div>") {
+        depth--;
+        if (depth === 0) {
+          return markup.slice(0, start) + markup.slice(tagRe.lastIndex);
+        }
+      } else depth++;
+    }
+    throw new Error(`unbalanced div: ${id}`);
+  };
+  let socialRemoved = 0;
+  const afterInstagram = removeDivById(body, "column-24177f14");
+  if (afterInstagram === null) {
+    enquiryLog.push("Instagram card not found");
+  } else {
+    body = afterInstagram;
+    socialRemoved++;
+  }
+  const instagramLink =
+    'Instagram: <a href="https://www.instagram.com/zoluxproperties" target="_blank" rel="noopener">isaac real estate</a> &nbsp;·&nbsp; ';
+  const instagramHits = body.split(instagramLink).length - 1;
+  if (instagramHits === 1) {
+    body = body.replace(instagramLink, "");
+    socialRemoved++;
+  } else {
+    enquiryLog.push(`contact Instagram link — expected 1 match, found ${instagramHits}`);
+  }
+  enquiryLog.push(
+    socialRemoved === 2
+      ? "Instagram removed (TikTok + Facebook kept)"
+      : `social removal — ${socialRemoved}/2 edits applied`,
+  );
 }
 console.log(`enquiry         : ${enquiryLog.join("; ")}`);
 

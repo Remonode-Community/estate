@@ -10,6 +10,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const css = fs.readFileSync(path.join(ROOT, "app", "globals.css"), "utf8");
 const html = fs.readFileSync(path.join(ROOT, "content", "page.html"), "utf8");
 const layout = fs.readFileSync(path.join(ROOT, "app", "layout.tsx"), "utf8");
+const site = fs.readFileSync(path.join(ROOT, "lib", "site.ts"), "utf8");
 const pageEffects = fs.readFileSync(path.join(ROOT, "app", "PageEffects.tsx"), "utf8");
 
 const count = (re, text = css) => (text.match(re) || []).length;
@@ -86,6 +87,16 @@ need("whatsapp buttons open the enquiry modal", /closest<HTMLAnchorElement>\('a\
 need("sticky whatsapp float stays a direct link", /closest\("#zwfRoot"\)/.test(pageEffects));
 need("modal ship same four fields", ["wa-enq-name", "wa-enq-phone", "wa-enq-location", "wa-enq-want"].every((id) => pageEffects.includes(`id="${id}"`)));
 need("whatsapp modal styles appended", count(/\.wa-modal\{/g) > 0);
+need("menu Contact link points to the form", html.includes('href="#section-enquiry" aria-label="Contact"'));
+const FACEBOOK_PROFILE = "https://www.facebook.com/profile.php?id=61593880444718";
+need("facebook profile link in page markup", count(new RegExp(FACEBOOK_PROFILE.replace(/[.?]/g, "\\$&"), "g"), html) === 2 && !/lovethclarence|1SjaBfoLSf/.test(html));
+need("facebook profile link in lib/site.ts", site.includes(`facebook: "${FACEBOOK_PROFILE}"`));
+need("facebook label is the business name", !/loveth Clarence/.test(html) && count(/ISAAC REAL ESTATE &amp; BUILDING CONSTRUCTION/g, html) === 3);
+const TIKTOK_LINK = "https://vm.tiktok.com/ZS9m8mmK8mYt6-aYF5f/";
+need("instagram removed from markup", !/instagram|zoluxpropert|zolux_propert/i.test(html));
+need("instagram removed from site config", !/instagram|zoluxpropert/i.test(site));
+need("tiktok restored with new link in markup", count(new RegExp(TIKTOK_LINK.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"), html) === 2 && !/tiktok\.com\/@lovethvlog/i.test(html));
+need("tiktok new link in lib/site.ts", site.includes(`tiktok: "${TIKTOK_LINK}"`));
 need("modal sits above intro + float", /z-index:2147480001/.test(css));
 need("intro footer contrast fixed (0.66 alpha, appended last)", (() => {
   const fix = css.lastIndexOf(".zhintro__foot{color:rgba(var(--brand-text-rgb),0.66)}");
